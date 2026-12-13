@@ -137,6 +137,10 @@ def check_pages(executable, folder):
             assert all(word not in content for word in ("Stale", "LRCLIB", "Load lyrics", "Open lyrics"))
         if scene == "playing":
             assert "75%" in str(snapshot["accessibility"]) and "player-mute" in nodes
+        if scene == "host":
+            actions = {node.get("key") for node in snapshot["elements"]
+                       if "/page-Agents/" in node["path"] and node["focusable"]}
+            assert actions == {"review-0", "review-1", "review-2"}, actions
         if scene == "mixing":
             assert "25%" in str(snapshot["accessibility"]) and "slider-3" in nodes
         if scene == "copies":
@@ -173,7 +177,7 @@ def check_pages(executable, folder):
             assert "Calculator" in str(nodes["app-0"]) and "app-1" not in nodes, nodes.keys()
         if scene == "files":
             assert "file-0" in nodes and "file-1" in nodes, nodes.keys()
-    for scene, key in [("playing","track-title"), ("host","agent-host-0"), ("mixing","channel-name-0")]:
+    for scene, key in [("playing","track-title"), ("mixing","channel-name-0")]:
         script = folder / f"{scene}-detail.json"
         output = folder / f"{scene}-detail-tree.json"
         events = [{"type":"tap", "key":key, "t":0.1}]
@@ -184,7 +188,7 @@ def check_pages(executable, folder):
             keys = {item.get("key") for item in json.loads(output.read_text(encoding="utf8"))["elements"]}
             assert ("full-label" in keys) == opened and (key in keys) != opened, (scene, keys)
             events.append({"type":"tap", "key":"Back", "t":0.65})
-    print("PASS: full track, agent and mixer labels open and return", flush=True)
+    print("PASS: agent labels are static, track and mixer labels open and return", flush=True)
     print("PASS: 25 Rune layouts, task submission, file drop, search filtering", flush=True)
 
 

@@ -1686,8 +1686,6 @@ fn agents(s: &Island) -> El {
         let host_pid = agent.host_pid;
         let detail_text = if !agent.tool.is_empty() {
             agent.tool.clone()
-        } else if agent.pid == 0 {
-            "Hook".into()
         } else {
             format!("{}% CPU / {} proc", agent.cpu, agent.processes)
         };
@@ -1698,21 +1696,9 @@ fn agents(s: &Island) -> El {
                 .pl(LABEL_INSET)
                 .gap(12.)
                 .child(icons::harness(s, agent.harness(), &agent.state))
-                .child(inspect_name(
-                    label(s, agent.harness()).w(110.),
-                    format!("agent-name-{index}"),
-                    agent.harness(),
-                ))
-                .child(inspect_name(
-                    detail(s, agent.application()).w(110.),
-                    format!("agent-host-{index}"),
-                    agent.application(),
-                ))
-                .child(inspect_name(
-                    detail(s, &detail_text).w(126.),
-                    format!("agent-info-{index}"),
-                    &detail_text,
-                ))
+                .child(label(s, agent.harness()).w(110.))
+                .child(detail(s, agent.application()).w(110.))
+                .child(detail(s, detail_text).w(126.))
                 .child(label(s, s.tr(&agent.state)).grow(1.))
                 .child(
                     action(

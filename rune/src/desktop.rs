@@ -517,6 +517,29 @@ impl Island {
             self.desk.notify("Enter 1 to 999 minutes");
         }
     }
+    pub fn update_agents(&mut self, agents: Vec<Agent>) -> bool {
+        let desk = &mut self.desk;
+        if desk.agents == agents {
+            return false;
+        }
+        if desk.page == Page::Agents && desk.offset >= agents.len() {
+            desk.offset = 0;
+        }
+        // Apply every scan, but avoid background repaints for CPU samples alone.
+        let repaint = (self.open && desk.page == Page::Agents)
+            || desk.agents.len() != agents.len()
+            || desk.agents.iter().zip(&agents).any(|(old, new)| {
+                old.pid != new.pid
+                    || old.host_pid != new.host_pid
+                    || old.provider != new.provider
+                    || old.host != new.host
+                    || old.state != new.state
+                    || old.tool != new.tool
+            });
+        desk.agents = agents;
+        repaint
+    }
+
     pub fn show(&mut self, page: Page) {
         self.pinned |= !self.open;
         self.suppress_hover = false;
@@ -801,6 +824,39 @@ impl Island {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn agent_changes_repaint_without_opening_the_island() {
+        let mut island = Island::new();
+        let rows = |count| {
+            (1..=count)
+                .map(|pid| Agent {
+                    pid,
+                    ..crate::sample_agent()
+                })
+                .collect::<Vec<_>>()
+        };
+        assert!(island.update_agents(rows(2)));
+        assert!(!island.update_agents(rows(2)));
+        let mut changed = rows(2);
+        changed[1].state = "Idle".into();
+        assert!(island.update_agents(changed));
+        assert!(island.update_agents(rows(1)));
+        assert_eq!(island.desk.agents.len(), 1);
+        assert!(island.update_agents(vec![]));
+        assert!(island.desk.agents.is_empty());
+        assert!(!island.open);
+
+        island.show(Page::Home);
+        assert!(island.update_agents(rows(5)));
+        island.show(Page::Agents);
+        island.desk.offset = 4;
+        assert!(island.update_agents(rows(4)));
+        assert_eq!(island.desk.offset, 0);
+        let mut sample = rows(4);
+        sample[1].cpu += 1;
+        assert!(island.update_agents(sample));
+    }
 
     #[test]
     fn local_clock_realigns_after_late_frames() {

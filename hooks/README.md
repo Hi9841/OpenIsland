@@ -1,6 +1,6 @@
 # Agent status hooks
 
-OpenIsland reads small status files in `%LOCALAPPDATA%\OpenIsland\agents`. It ignores files older than 12 hours. Each file records the provider, state, update time and, when available, the parent process ID and tool name. The file name contains a hash of the provider and session ID. The hook does not save prompts or agent output.
+OpenIsland reads small status files in `%LOCALAPPDATA%\OpenIsland\agents`. It applies a status only when the provider and parent process ID match a live agent. It ignores files older than 12 hours and files that predate the process. Each file records the provider, state, update time and, when available, the parent process ID and tool name. The file name contains a hash of the provider and session ID. The hook does not save prompts or agent output.
 
 The app does not install hooks. Add them to an agent configuration when you want the app to show its status. Keep the agent's existing hook entries.
 

@@ -715,14 +715,17 @@ pub fn start(pill: OverlayHandle<Island>, verify: bool) {
     crate::devices::audio(pill.clone());
     let captions = crate::captions::start(pill.clone());
     pill.update(move |state, _| state.desk.captions = Some(captions));
+    let launcher = pill.clone();
+    thread::spawn(move || {
+        let items = apps();
+        launcher.update(move |s, _| s.desk.apps = items);
+    });
     let worker = pill.clone();
     let monitor = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let shared = monitor.clone();
     pill.update(move |state, _| state.desk.monitor = shared);
     thread::spawn(move || {
         let mut gpu = crate::gpu::Meter::default();
-        let items = apps();
-        worker.update(move |s, _| s.desk.apps = items);
         let mut scanner = Scanner::default();
         let report = std::env::var_os("OPENISLAND_PROFILE").is_some();
         loop {
@@ -743,28 +746,17 @@ pub fn start(pill: OverlayHandle<Island>, verify: bool) {
                         s.desk.beat
                     );
                 }
-                let changed = if s.open {
-                    s.desk.battery != power
-                        || (s.desk.page == Page::Agents && s.desk.agents != agents)
-                        || (s.desk.page == Page::Home
-                            && s.desk.settings.widget == 3
-                            && s.desk.system != system)
-                } else {
-                    s.desk
-                        .agents
-                        .first()
-                        .map(|agent| (&agent.provider, &agent.state))
-                        != agents.first().map(|agent| (&agent.provider, &agent.state))
-                };
-                if s.desk.page == Page::Agents && s.desk.offset >= agents.len() {
-                    s.desk.offset = 0;
-                }
-                s.desk.agents = agents;
+                let changed = s.update_agents(agents)
+                    || (s.open
+                        && (s.desk.battery != power
+                            || (s.desk.page == Page::Home
+                                && s.desk.settings.widget == 3
+                                && s.desk.system != system)));
                 s.desk.system = system;
                 s.desk.battery = power;
                 changed
             });
-            thread::sleep(Duration::from_secs(2));
+            thread::sleep(Duration::from_secs(1));
         }
     });
     let visibility = pill.clone();
@@ -912,31 +904,14 @@ fn run(command: Command, pill: OverlayHandle<Island>) {
 }
 
 pub fn review_host(pid: u32) -> bool {
-    unsafe extern "system" fn visit(hwnd: HWND, data: LPARAM) -> i32 {
-        unsafe {
-            let result = &mut *(data as *mut (u32, HWND));
-            let mut owner = 0;
-            GetWindowThreadProcessId(hwnd, &mut owner);
-            if owner == result.0 && IsWindowVisible(hwnd) != 0 && GetWindowTextLengthW(hwnd) > 0 {
-                result.1 = hwnd;
-                return 0;
-            }
-        }
-        1
-    }
-    if pid == 0 {
+    let Some(&window) = crate::agents::open_windows().get(&pid) else {
         return false;
-    }
+    };
     unsafe {
-        let mut result: (u32, HWND) = (pid, null_mut());
-        EnumWindows(Some(visit), &mut result as *mut _ as isize);
-        if result.1.is_null() {
-            return false;
+        if IsIconic(window) != 0 {
+            ShowWindow(window, SW_RESTORE);
         }
-        if IsIconic(result.1) != 0 {
-            ShowWindow(result.1, SW_RESTORE);
-        }
-        SetForegroundWindow(result.1) != 0
+        SetForegroundWindow(window) != 0
     }
 }
 

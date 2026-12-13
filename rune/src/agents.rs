@@ -2,9 +2,15 @@ use crate::storage;
 use std::{
     collections::HashMap,
     fs,
-    time::{Duration, Instant},
+    time::{Duration, Instant, UNIX_EPOCH},
 };
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+use windows_sys::Win32::{
+    Foundation::{HWND, LPARAM},
+    UI::WindowsAndMessaging::{
+        EnumWindows, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible,
+    },
+};
 
 const PROVIDERS: &[(&str, &str, &str)] = &[
     ("claude", "Claude Code", "@anthropic-ai/claude-code"),
@@ -52,6 +58,51 @@ fn host(name: &str) -> Option<&'static str> {
         "hyper" => "Hyper",
         _ => return None,
     })
+}
+
+pub fn open_windows() -> HashMap<u32, HWND> {
+    unsafe extern "system" fn visit(window: HWND, data: LPARAM) -> i32 {
+        unsafe {
+            // Minimized windows stay visible to Windows. Hidden helpers do not.
+            if IsWindowVisible(window) != 0 && GetWindowTextLengthW(window) > 0 {
+                let mut pid = 0;
+                GetWindowThreadProcessId(window, &mut pid);
+                let windows = &mut *(data as *mut HashMap<u32, HWND>);
+                windows.entry(pid).or_insert(window);
+            }
+        }
+        1
+    }
+    let mut windows = HashMap::new();
+    unsafe {
+        EnumWindows(Some(visit), &mut windows as *mut _ as LPARAM);
+    }
+    windows
+}
+
+fn session_window(
+    chain: &[(u32, &str)],
+    windows: &HashMap<u32, HWND>,
+) -> Option<(&'static str, u32)> {
+    let mut named = None;
+    let mut local = None;
+    for &(pid, name) in chain {
+        // Explorer can own unrelated folder windows long after a terminal closes.
+        if name == "explorer" {
+            break;
+        }
+        if let Some(app) = host(name) {
+            if named.is_none() || app == "T3 Code" {
+                named = Some(app);
+            }
+            if named == Some(app) && windows.contains_key(&pid) {
+                return Some((app, pid));
+            }
+        } else if local.is_none() && windows.contains_key(&pid) {
+            local = Some(("Local session", pid));
+        }
+    }
+    if named.is_some() { None } else { local }
 }
 
 fn script(name: &str) -> bool {
@@ -151,14 +202,15 @@ impl Scanner {
         }
         self.active
             .retain(|_, last| last.elapsed() < Duration::from_secs(8));
+        let windows = open_windows();
+        let mut owners = HashMap::new();
         for (&pid, &provider) in &agents {
             let Some(proc) = system.process(pid) else {
                 continue;
             };
             let mut parent = proc.parent();
-            let mut source = None;
-            let mut host_pid = 0;
-            let mut child = false;
+            let mut chain = vec![(pid.as_u32(), names[&pid].as_str())];
+            let mut owner = pid;
             let mut started = proc.start_time();
             for _ in 0..24 {
                 let Some(id) = parent else { break };
@@ -170,21 +222,24 @@ impl Scanner {
                 }
                 started = ancestor.start_time();
                 if agents.get(&id) == Some(&provider) {
-                    child = true;
-                    break;
+                    owner = id;
                 }
-                if let Some(name) = names.get(&id).and_then(|name| host(name))
-                    && (source.is_none() || source == Some(name) || name == "T3 Code")
-                {
-                    source = Some(name);
-                    host_pid = id.as_u32();
+                if let Some(name) = names.get(&id) {
+                    chain.push((id.as_u32(), name.as_str()));
                 }
                 parent = ancestor.parent();
             }
-            if child
-                || (source.is_none()
-                    && provider == "Codex"
-                    && proc.cmd().iter().any(|arg| arg == "app-server"))
+            // A hook can report the native CLI under a Node launcher.
+            owners.insert(pid.as_u32(), (owner.as_u32(), proc.start_time()));
+            if owner != pid {
+                continue;
+            }
+            let Some((source, host_pid)) = session_window(&chain, &windows) else {
+                continue;
+            };
+            if source == "Local session"
+                && provider == "Codex"
+                && proc.cmd().iter().any(|arg| arg == "app-server")
             {
                 continue;
             }
@@ -211,7 +266,6 @@ impl Scanner {
             } else {
                 "Idle"
             };
-            let source = source.unwrap_or("Local session");
             found.push(Agent {
                 provider: provider.into(),
                 host: source.into(),
@@ -223,7 +277,7 @@ impl Scanner {
                 tool: String::new(),
             });
         }
-        merge_hooks(&mut found);
+        merge_hooks(&mut found, &owners);
         found.sort_by(|left, right| {
             let rank = |agent: &Agent| match agent.state.as_str() {
                 "Waiting" => 0,
@@ -289,7 +343,10 @@ fn group_hosts(rows: &mut Vec<Agent>) {
     *rows = visible;
 }
 
-fn merge_hooks(agents: &mut Vec<Agent>) {
+fn merge_hooks(agents: &mut [Agent], owners: &HashMap<u32, (u32, u64)>) {
+    if agents.is_empty() {
+        return;
+    }
     let Some(dir) = storage().and_then(|path| fs::read_dir(path.join("agents")).ok()) else {
         return;
     };
@@ -300,13 +357,15 @@ fn merge_hooks(agents: &mut Vec<Agent>) {
             if !meta.is_file() || meta.len() > 2048 || file.path().extension()? != "json" {
                 return None;
             }
-            let age = meta.modified().ok()?.elapsed().ok()?;
-            (age.as_secs() < 43200).then(|| (age, file.path()))
+            let modified = meta.modified().ok()?;
+            let age = modified.elapsed().ok()?;
+            let timestamp = modified.duration_since(UNIX_EPOCH).ok()?.as_secs();
+            (age.as_secs() < 43200).then(|| (age, timestamp, file.path()))
         })
         .collect();
     files.sort();
     let mut matched = std::collections::HashSet::new();
-    for (age, path) in files.into_iter().take(12) {
+    for (age, timestamp, path) in files.into_iter().take(12) {
         let Some(value) = fs::read(path)
             .ok()
             .and_then(|data| serde_json::from_slice::<serde_json::Value>(&data).ok())
@@ -317,49 +376,102 @@ fn merge_hooks(agents: &mut Vec<Agent>) {
         else {
             continue;
         };
-        if !PROVIDERS.iter().any(|item| item.1 == name)
-            || !matches!(state, "Working" | "Waiting" | "Done")
+        if !matches!(state, "Working" | "Waiting" | "Done")
             || (age.as_secs() >= 1800 && state != "Done")
         {
             continue;
         }
-        let pid = value["Parent"]
+        let Some(parent) = value["Parent"]
             .as_u64()
             .and_then(|pid| u32::try_from(pid).ok())
-            .unwrap_or_default();
-        let tool = value["Tool"]
+        else {
+            continue;
+        };
+        let Some(agent) = hook_agent(agents, owners, parent, name, timestamp) else {
+            continue;
+        };
+        if !matched.insert(agent.pid) {
+            continue;
+        }
+        agent.state = state.into();
+        agent.tool = value["Tool"]
             .as_str()
             .unwrap_or_default()
             .chars()
             .filter(|ch| ch.is_alphanumeric() || *ch == '_')
             .take(20)
             .collect::<String>();
-        if let Some(agent) = agents
-            .iter_mut()
-            .find(|agent| agent.provider == name && pid != 0 && agent.pid == pid)
-        {
-            if matched.insert(pid) {
-                agent.state = state.into();
-                agent.tool = tool;
-            }
-        } else {
-            agents.push(Agent {
-                provider: name.into(),
-                state: state.into(),
-                host: "Local hook".into(),
-                pid: 0,
-                host_pid: 0,
-                cpu: 0,
-                processes: 0,
-                tool,
-            });
-        }
     }
+}
+
+fn hook_agent<'a>(
+    agents: &'a mut [Agent],
+    owners: &HashMap<u32, (u32, u64)>,
+    parent: u32,
+    provider: &str,
+    timestamp: u64,
+) -> Option<&'a mut Agent> {
+    // A status file can outlive the process or refer to a reused PID.
+    let &(owner, started) = owners.get(&parent)?;
+    if timestamp < started {
+        return None;
+    }
+    agents
+        .iter_mut()
+        .find(|agent| agent.pid == owner && agent.provider == provider)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn closing_the_window_hides_surviving_processes() {
+        let chain = [
+            (1, "node"),
+            (2, "cmd"),
+            (3, "t3 code"),
+            (4, "t3 code"),
+            (5, "explorer"),
+        ];
+        let mut windows = HashMap::from([(4, std::ptr::null_mut()), (5, std::ptr::null_mut())]);
+        assert_eq!(session_window(&chain, &windows), Some(("T3 Code", 4)));
+        windows.remove(&4);
+        assert_eq!(session_window(&chain, &windows), None);
+        assert_eq!(session_window(&chain[..1], &windows), None);
+        assert_eq!(
+            session_window(&[(1, "node"), (5, "explorer")], &windows),
+            None
+        );
+        windows.insert(2, std::ptr::null_mut());
+        assert_eq!(
+            session_window(&chain[..2], &windows),
+            Some(("Local session", 2))
+        );
+        assert_eq!(session_window(&chain, &windows), None);
+    }
+    #[test]
+    fn hooks_follow_live_launchers_and_expire_with_the_child() {
+        let mut rows = [Agent {
+            provider: "Codex".into(),
+            host: "Local session".into(),
+            state: "Idle".into(),
+            pid: 10,
+            host_pid: 0,
+            cpu: 0,
+            processes: 2,
+            tool: String::new(),
+        }];
+        let mut owners = HashMap::from([(10, (10, 40)), (11, (10, 50))]);
+        assert!(hook_agent(&mut rows, &owners, 11, "Codex", 49).is_none());
+        assert!(hook_agent(&mut rows, &owners, 11, "Claude Code", 51).is_none());
+        assert_eq!(
+            hook_agent(&mut rows, &owners, 11, "Codex", 51).unwrap().pid,
+            10
+        );
+        owners.remove(&11);
+        assert!(hook_agent(&mut rows, &owners, 11, "Codex", 51).is_none());
+        assert!(hook_agent(&mut rows, &owners, 10, "Codex", 51).is_some());
+    }
     #[test]
     fn hosts_aggregate_children_but_not_unrelated_sessions() {
         let row = |host_pid, state: &str| Agent {
