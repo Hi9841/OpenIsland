@@ -1,0 +1,61 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenIsland data stress snapshots</title>
+<style>
+  body { margin: 0; padding: 16px 16px 96px; font: 16px system-ui; background: #75757b; color: #fff; }
+  header, nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  button, select { font: inherit; }
+  main { overflow: auto; margin-top: 16px; }
+  img { display: block; margin-inline: auto; }
+  nav { position: fixed; z-index: 1; bottom: 12px; left: 50%; transform: translateX(-50%); justify-content: center;
+        width: max-content; max-width: calc(100% - 30px); padding: 5px; border-radius: 12px; background: #e1e1e1; }
+  button { border: 0; border-radius: 8px; background: transparent; padding: 6px 10px; color: #262626; cursor: pointer; }
+  button[aria-pressed=true] { background: white; }
+</style>
+<header>
+  <label>Scene <select id="scene"></select></label>
+  <label>Theme <select id="theme"><option>dark</option><option>light</option></select></label>
+  <label>Viewport <select id="layout"><option value="native">688 pt</option><option value="narrow">320 pt</option><option value="wide">2560 pt</option></select></label>
+</header>
+<main><img id="capture" alt=""><p id="status" role="status"></p></main>
+<nav aria-label="Fixture">
+  <button data-mode="demo">Demo data</button>
+  <button data-mode="worst">Worst case</button>
+  <button data-mode="empty">Empty</button>
+  <button data-mode="one">One</button>
+  <button data-mode="large">Large</button>
+</nav>
+<script>
+const snapshots = __SNAPSHOTS__;
+const query = new URLSearchParams(location.search);
+const [scene, theme, layout, capture, status] = ["scene", "theme", "layout", "capture", "status"].map(id => document.getElementById(id));
+const modes = [...document.querySelectorAll("button[data-mode]")];
+const scenes = [...new Set(Object.keys(snapshots).map(key => key.split("/")[0]))];
+scene.replaceChildren(...scenes.map(name => new Option(name)));
+for (const select of [scene, theme, layout]) {
+  const value = query.get(select.id);
+  if ([...select.options].some(option => option.value === value)) select.value = value;
+  select.addEventListener("change", update);
+}
+let mode = modes.some(button => button.dataset.mode === query.get("data")) ? query.get("data") : "demo";
+for (const button of modes) {
+  button.addEventListener("click", () => { mode = button.dataset.mode; update(); });
+}
+function update() {
+  for (const option of layout.options) option.disabled = option.value !== "native" && !["demo", "worst"].includes(mode);
+  if (layout.selectedOptions[0].disabled) layout.value = "native";
+  const key = [scene.value, mode, theme.value, layout.value].join("/");
+  const data = snapshots[key];
+  capture.hidden = !data;
+  status.textContent = data ? "" : "Snapshot unavailable.";
+  if (data) capture.src = "data:image/png;base64," + data;
+  capture.alt = [scene.value, mode, theme.value, layout.selectedOptions[0].text].join(", ");
+  for (const button of modes) button.setAttribute("aria-pressed", button.dataset.mode === mode);
+  history.replaceState(null, "", "?" + new URLSearchParams({scene: scene.value, theme: theme.value, layout: layout.value, data: mode}));
+}
+update();
+</script>
+</html>
