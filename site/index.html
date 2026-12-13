@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="description" content="A free, open-source Dynamic Island for Windows. Control media, set a timer, and keep files within reach.">
+  <title>OpenIsland · A Dynamic Island for Windows</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="island.css">
+  <script src="island.js" defer></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="28" height="28">OpenIsland</a>
+    <nav aria-label="Main navigation">
+      <a href="#features">Features</a><a href="#setup">Setup</a><a href="#questions">FAQ</a>
+      <a class="button primary small" href="#download">Download</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="badge"><span></span> Open source for Windows</p>
+      <h1 id="hero-title">A Dynamic Island for Windows</h1>
+      <p class="hero-subtitle">Your desktop has a new notch.</p>
+      <p class="lede">Music, timers, clipboard text, and files. One small panel at the top of your screen.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-Setup.exe" download><span aria-hidden="true">⊞</span> Download for Windows</a>
+        <a class="button secondary" href="#demo">Try the demo <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="micro">Windows 10 / 11 · x64 · Free under the MIT license</p>
+      <div class="scene" id="demo">
+        <img class="sprite hero-left" src="assets/bird.svg" alt="" width="59" height="54">
+        <img class="sprite hero-right" src="assets/keeper.svg" alt="" width="57" height="60">
+        <div class="demo-frame">
+          <div class="demo-top"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sample"><i></i> Browser demo</span></div>
+          <button class="demo-trigger" type="button" aria-expanded="true" aria-controls="demo-content" data-toggle><img src="assets/mark.svg" alt="" width="17" height="17"><strong>OpenIsland</strong><span aria-hidden="true">⌃</span></button>
+          <div id="demo-content">
+            <div class="demo-tabs" aria-label="Demo panels" role="group">
+              <button type="button" aria-pressed="true" aria-controls="demo-media" data-panel="media">Media</button>
+              <button type="button" aria-pressed="false" aria-controls="demo-clipboard" data-panel="clipboard">Clipboard</button>
+              <button type="button" aria-pressed="false" aria-controls="demo-timer" data-panel="timer">Timer</button>
+              <button type="button" aria-pressed="false" aria-controls="demo-files" data-panel="files">Files</button>
+              <button type="button" aria-pressed="false" aria-controls="demo-tools" data-panel="tools">Tools</button>
+            </div>
+            <div class="demo-view" id="demo-media">
+              <div class="now-playing">
+                <div class="album"><img src="assets/bird.svg" alt="" width="42" height="38"></div>
+                <div class="track"><strong data-track>Tiny Satellites</strong><span data-artist>Soft Current</span><div class="meter" aria-hidden="true"></div></div>
+                <button type="button" class="media-key" data-previous aria-label="Previous sample track">⏮</button>
+                <button type="button" class="media-key play" data-play aria-label="Pause sample playback">Ⅱ</button>
+                <button type="button" class="media-key" data-next aria-label="Next sample track">⏭</button>
+              </div>
+            </div>
+            <div class="demo-view" id="demo-clipboard" hidden>
+              <div class="demo-utility"><span class="utility-icon blue" aria-hidden="true">▤</span><div><strong>Clipboard history</strong><span>Sample entry: OpenIsland is open source.</span></div><button type="button" class="utility-button" data-copy>Copy</button></div>
+            </div>
+            <div class="demo-view" id="demo-timer" hidden>
+              <div class="demo-utility"><span class="utility-icon yellow" aria-hidden="true">◴</span><div><strong data-countdown>01:00</strong><span>One-minute timer</span></div><button type="button" class="utility-button" data-timer>Start</button></div>
+            </div>
+            <div class="demo-view" id="demo-files" hidden>
+              <div class="demo-utility"><span class="utility-icon green" aria-hidden="true">▱</span><div><strong data-file>File shelf</strong><span>Drop a file or select one. No upload.</span></div><label class="utility-button file-label">Choose<input type="file" data-file-input></label></div>
+            </div>
+            <div class="demo-view" id="demo-tools" hidden>
+              <div class="demo-utility"><span class="utility-icon violet" aria-hidden="true">⌘</span><div><strong>Open the Windows island</strong><span>Use the shortcut after you start the app.</span></div><kbd>Ctrl + Alt + Space</kbd></div>
+            </div>
+          </div>
+          <div class="demo-footer"><span>OPENISLAND</span><span data-status role="status">Interactive preview</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="features wrap" aria-label="Features">
+      <p class="intro">OpenIsland adds a small <em>island</em> to your Windows desktop. Get to your <span>music ♫</span>, <span>timers ◴</span>, and <span>files ▱</span> without a trip to the taskbar.</p>
+      <div class="feature-grid">
+        <article class="feature"><h2>Small when idle.</h2><p>A compact panel at the top of your primary display.</p><div class="feature-art mini-sky"><div class="mock-pill"><i></i> OpenIsland <span>⌄</span></div></div></article>
+        <article class="feature"><h2>One click to expand.</h2><p>Five tools in one panel. Press Escape to collapse it.</p><div class="feature-art mini-sky"><div class="mock-tool mock-tabs"><span>Media</span><span>Clipboard</span><span>Timer</span><span>Files</span><span>Tools</span></div><div class="mock-tool mock-list"><span>▤ &nbsp; Release notes</span><span>▱ &nbsp; Pixel sky artwork</span></div></div></article>
+        <article class="feature"><h2>Keep time in sight.</h2><p>Start a 1-, 5-, or 25-minute timer and see it in the pill.</p><div class="feature-art mini-sky"><div class="mock-tool mock-timer"><span>FOCUS TIMER</span><b>24:59</b><small>01 &nbsp; 05 &nbsp; 25</small></div></div></article>
+        <article class="feature"><h2>Your music, on top.</h2><p>Control playback without changing windows.</p><div class="feature-art mini-sky"><div class="mock-tool mock-media"><img src="assets/bird.svg" alt="" width="43" height="39"><span><b>Tiny Satellites</b><small>Soft Current</small></span><b aria-hidden="true">Ⅱ</b></div></div></article>
+        <article class="feature wide"><h2>Drop it. Keep it close.</h2><p>Drop files or folders on the island. OpenIsland keeps their paths and leaves the originals in place.</p>
+          <div class="feature-art desktop-scene" aria-hidden="true">
+            <div class="desktop-bar"><span>⊞ &nbsp; Search</span><span>▱ &nbsp; ◉ &nbsp; 12:42</span></div>
+            <div class="desktop-island"><span>▱</span><b>File shelf</b><span>⌃</span></div>
+            <div class="explorer"><div class="explorer-title"><span>▱ &nbsp; Downloads</span><span>− &nbsp; □ &nbsp; ×</span></div><div class="explorer-path">← &nbsp; ↑ &nbsp; &nbsp; This PC &nbsp; / &nbsp; Downloads</div><div class="explorer-body"><div class="explorer-sidebar"><span>⌂ &nbsp; Home</span><span>◉ &nbsp; Gallery</span><span>▣ &nbsp; Desktop</span><span>↓ &nbsp; Downloads</span><span>▤ &nbsp; Documents</span></div><div class="explorer-files"><span>Name</span><span>▱ &nbsp; island-artwork</span><span>▱ &nbsp; project-notes</span><span>▤ &nbsp; README.md</span></div><div class="drag-file"><img src="assets/mark.svg" width="26" height="26" alt=""><b>island-artwork</b></div></div></div>
+          </div>
+        </article>
+        <article class="feature"><h2>Text you can find again.</h2><p>Turn on clipboard history to keep up to 12 recent text entries in memory.</p><div class="feature-art mini-sky"><div class="mock-tool mock-list center"><span>▤ &nbsp; Release notes</span><span>▤ &nbsp; Next: export screenshots</span><span>▤ &nbsp; OpenIsland</span></div></div></article>
+        <article class="feature"><h2>Windows tools at hand.</h2><p>Open File Explorer, Calculator, or Windows Settings.</p><div class="feature-art mini-sky"><div class="mock-tool mock-tools"><span>▱</span><span>▦</span><span>⚙</span></div></div></article>
+      </div>
+    </section>
+
+    <div class="ribbon" aria-hidden="true"><svg viewBox="0 0 1440 125" preserveAspectRatio="none"><defs><pattern id="checks" width="48" height="30" patternUnits="userSpaceOnUse"><path fill="#2E78FA" d="M0 0h48v30H0z"/><path fill="#61A6FF" d="M0 0h24v15H0zm24 15h24v15H24z"/></pattern></defs><path d="M-12 19C270 9 485 138 755 100S1170 7 1452 65" fill="none" stroke="#555567" stroke-dasharray="4 7"/><path d="M-12 51C285 162 417-1 725 36s395 132 727-12" fill="none" stroke="#666677" stroke-dasharray="3 9"/><path d="M-12 39C213 54 468 129 736 86s519-88 716-46" fill="none" stroke="url(#checks)" stroke-width="23"/><path d="M-12 39C213 54 468 129 736 86s519-88 716-46" fill="none" stroke="#D7E8FF" stroke-width="2" stroke-dasharray="12 13"/></svg></div>
+
+    <section class="wrap section" aria-labelledby="utilities-title">
+      <h2 class="section-title" id="utilities-title">One island,<br>many jobs</h2>
+      <p class="section-copy">Every tool stays one click or shortcut away.</p>
+      <div class="utility-grid">
+        <article class="utility-card"><div class="utility-art plum"><div class="chip"><img src="assets/bird.svg" alt="" width="24" height="24"> Tiny Satellites <span>Ⅱ</span></div></div><h3>Media controls</h3><p>Play, pause, or skip tracks in Windows apps that expose a media session.</p></article>
+        <article class="utility-card"><div class="utility-art navy"><div class="clip-stack"><span>▤ &nbsp; release-notes.txt</span><span>▤ &nbsp; One panel. Five tools.</span><span>▤ &nbsp; Pixel sky</span></div></div><h3>Clipboard history</h3><p>Choose which copied text to use again. Clipboard history starts off.</p></article>
+        <article class="utility-card"><div class="utility-art ochre"><div class="timer-ring">04:26</div></div><h3>Timers</h3><p>See the time left in the pill. A system sound plays when the timer ends.</p></article>
+        <article class="utility-card"><div class="utility-art iris"><div class="file-stack"><span>▱ &nbsp; Artwork</span><span>▤ &nbsp; README.md</span></div></div><h3>File shelf</h3><p>Keep paths close at hand and find the original items in File Explorer.</p></article>
+        <article class="utility-card"><div class="utility-art moss"><div class="key-row"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Space</kbd></div></div><h3>Keyboard shortcut</h3><p>Open or close the panel without moving your mouse.</p></article>
+        <article class="utility-card"><div class="utility-art coal"><div class="chip quick-chip"><span>▱</span><span>▦</span><span>⚙</span></div></div><h3>Quick tools</h3><p>Open File Explorer, Calculator, and Settings from one row.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="setup" aria-labelledby="setup-title">
+      <h2 class="section-title" id="setup-title">Three steps<br>to your island</h2>
+      <ol class="steps">
+        <li><span>1</span><h3>Download</h3><p>Get the installer for Windows x64.</p><a href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-Setup.exe" download>Get setup <span aria-hidden="true">↓</span></a></li>
+        <li><span>2</span><h3>Install</h3><p>Run setup and select Install. You can also use the portable version.</p><a href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-win-x64.zip" download>Portable ZIP ↓</a></li>
+        <li><span>3</span><h3>Open the island</h3><p>Click the pill or press <kbd>Ctrl + Alt + Space</kbd>.</p><a href="#demo">Try the browser demo <span aria-hidden="true">↑</span></a></li>
+      </ol>
+    </section>
+
+    <section class="wrap section" id="download" aria-labelledby="download-title">
+      <h2 class="section-title" id="download-title">Free to use.<br>Free to change.</h2>
+      <p class="section-copy">No subscription. No account. All source code under the MIT license.</p>
+      <div class="download-card">
+        <img class="sprite download-keeper" src="assets/keeper.svg" alt="" width="56" height="59">
+        <div class="offer"><span class="tag free">OPEN SOURCE</span><p class="price">$0 <small>forever</small></p><p>Make the island yours.</p><div class="actions"><a class="button primary" href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-Setup.exe" download><span aria-hidden="true">⊞</span> Download for Windows</a><a class="button secondary" href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-source.zip" download>Get source <span aria-hidden="true">↗</span></a></div><span class="micro">Unsigned build · Windows 10 / 11 · x64</span></div>
+        <div class="included"><h3>Included</h3><ul><li>Media controls and timed lyrics</li><li>Optional clipboard history with encrypted pins</li><li>Custom countdowns, stopwatch and alarms</li><li>Drag-and-drop file shelf</li><li>Agent status, custom shortcuts and quick tools</li><li>Windows app and website source code</li></ul></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="questions" aria-labelledby="faq-title">
+      <h2 class="section-title" id="faq-title">Questions</h2>
+      <p class="section-copy">About the island, your PC, and the source.</p>
+      <div class="qa-group"><h3>The app</h3><details><summary>What is OpenIsland?</summary><p>OpenIsland is a Windows app that adds a small panel at the top of your primary display.</p></details><details><summary>How do I close it?</summary><p>Open the island, select Settings, then select Quit OpenIsland. Use the up arrow to collapse the panel.</p></details><details><summary>Does it store the files I drop?</summary><p>No. It keeps the file paths in memory until you quit and does not copy or move any files.</p></details></div>
+      <div class="qa-group"><h3>Your PC</h3><details><summary>Which versions of Windows can run it?</summary><p>The Rust and Rune app targets 64-bit Windows 10 and 11. It needs no .NET runtime.</p></details><details><summary>Why are the media buttons disabled?</summary><p>Start playback in an app that publishes a Windows media session. Some apps do not support all media commands.</p></details><details><summary>Does clipboard history go to disk?</summary><p>Only entries you pin. Windows encrypts these for your account. Clearing history or turning it off deletes the pins. Other entries disappear when you quit.</p></details></div>
+      <div class="qa-group"><h3>The source</h3><details><summary>Is OpenIsland free?</summary><p>Yes. The MIT license permits use, modification, and redistribution. Keep the license and copyright notice with copies.</p></details><details><summary>Can I build it myself?</summary><p>Yes. Download the source ZIP and follow its README. Use Rust and the Windows MSVC build tools.</p></details></div>
+    </section>
+
+    <section class="wrap outtro" aria-labelledby="outtro-title">
+      <div class="orbit" aria-hidden="true"><div class="orbit-inner"></div><img src="assets/bird.svg" alt="" width="45" height="42"><img src="assets/keeper.svg" alt="" width="41" height="45"><span>♫</span><span>▤</span><span>▱</span></div>
+      <p class="badge"><span></span> OpenIsland</p><h2 class="section-title" id="outtro-title">Put an island<br>on your screen</h2>
+      <p>A small home for the tools you use all day.</p>
+      <a class="button primary" href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-Setup.exe" download><span aria-hidden="true">⊞</span> Download for Windows</a>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <div class="footer-main"><div><a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="26" height="26">OpenIsland</a><p>An independent Windows project.</p></div><nav aria-label="Footer navigation"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/Hi9841/OpenIsland/releases/latest/download/OpenIsland-source.zip" download>Source code</a></nav></div>
+    <div class="dock"><div><strong>Built in the open.</strong><p>Native Windows app. Static website. MIT license.</p></div><div aria-hidden="true">♫ &nbsp; ▤ &nbsp; ◴ &nbsp; ▱</div></div>
+    <div class="footer-end"><span>OpenIsland · MIT</span><a href="#top">Back to top ↑</a></div>
+  </footer>
+</body>
+</html>

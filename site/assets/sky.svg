@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+  <defs><pattern id="pixels" width="153" height="124" patternUnits="userSpaceOnUse"><path fill="#fff" opacity=".17" d="M3 21h10v6H3zm94 22h7v7h-7zm-64 39h7v7h-7zm90 33h14v5h-14z"/><path fill="#0047b8" opacity=".13" d="M18 54h14v13H18zm92-39h13v21h-13zM64 103h11v11H64z"/></pattern><g id="cloud"><path fill="#d9f2ff" d="M0 30h15V22h20V11h18V0h29v8h16v12h24v11h20v11H0z"/><path fill="#fff" d="M15 30h20v-8h18V11h29v8h16v11h24v9H15z"/></g><g id="grass"><path fill="#278e81" d="M0 22h26V7h26V0h49v7h25v7h24v15h42v17H0z"/><path fill="#31da91" d="M0 22h26V7h26v7h49V7h25v7h24v15h42v10H0z"/><path fill="#65f4a6" d="M28 15h22v7H28zm62 6h34v7H90zm55 11h33v5h-33z"/></g></defs>
+  <path fill="#1685ff" d="M0 0h960v410H0z"/>
+  <path fill="#2798ff" d="M0 137h26v-12h19v26h22v-11h20v24h22v-32h19v24h43v-13h27v32h33v-20h51v12h25v-27h24v30h35v-18h36v35h25v-21h42v-19h19v33h36v-14h25v16h31v-26h25v28h44v-35h21v18h45v12h15v-27h47v30h24v-16h36v-21h32v23h24v-15h29v-29h17v301H0z"/>
+  <path fill="#46a8ff" d="M0 224h18v-24h18v8h20v31h20v-22h36v29h25v-13h31v-20h42v25h23v-11h35v33h21v-33h27v12h44v-20h24v31h48v-18h20v34h18v-21h35v-19h27v15h38v-22h22v41h32v-18h34v-14h41v21h21v-37h36v40h38v-21h29v17h32v-26h30v33h30v-21h15v-18h20v206H0z"/>
+  <path fill="#64b9ff" d="M0 309h26v-23h22v34h22v-11h27v-34h21v34h33v-19h21v39h28v-19h35v35h25v-22h29v-34h13v28h23v16h27v-33h31v21h20v-27h52v28h34v-21h18v41h45v-33h24v-10h23v24h24v-29h26v14h15v-31h26v40h34v-11h18v32h34v-36h26v10h21v-27h24v34h42v-20h33v23h23v-28h15v117H0z"/>
+  <path fill="url(#pixels)" d="M0 0h960v410H0z"/>
+  <path fill="#c5eaff" opacity=".7" d="M89 72h25v6H89zm12-10h7v21h-7zm748 58h21v6h-21zm8-7h6v20h-6zm-48-72h15v5h-15zm5-5h5v15h-5zM57 248h18v5H57zm7-7h5v19h-5z"/>
+  <use href="#cloud" x="76" y="298"/><use href="#cloud" x="774" y="322"/><use href="#cloud" transform="translate(858 203) scale(.43)"/><use href="#cloud" transform="translate(196 127) scale(.52)"/>
+  <use href="#grass" x="-108" y="374"/><use href="#grass" x="870" y="370"/>
+</svg>
